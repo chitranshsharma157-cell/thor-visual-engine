@@ -1,0 +1,10 @@
+THOR VISUAL ENGINE V1
+- Added a manually triggered GitHub Actions workflow.
+- Uses Chromium via Playwright on an ephemeral GitHub-hosted runner.
+- Captures desktop (1440x1000) and mobile (390x844) rendered views.
+- Collects rendered title, metadata, structure, links, image alt indicators,
+  document dimensions and computed body typography/colors.
+- Saves PNG screenshots, report.json and report.md as a one-day artifact.
+- Restricts URL schemes, ports, and common private/local host destinations.
+- No Telegram bot or Wispbyte files are changed in this stage.
+- Blocks non-GET/HEAD browser requests and strips URL query/fragment from reports.
