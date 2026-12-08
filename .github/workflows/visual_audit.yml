@@ -1,0 +1,58 @@
+
+name: Thor Visual Website Audit
+
+run-name: "Visual audit #${{ github.run_number }}"
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Public website URL to render (HTTP/HTTPS only)
+        required: true
+        type: string
+      audit_id:
+        description: Unique audit reference
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thor-visual-${{ inputs.audit_id }}
+  cancel-in-progress: false
+
+jobs:
+  visual-audit:
+    name: Render desktop and mobile views
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out visual engine
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run visual audit
+        env:
+          AUDIT_URL: ${{ inputs.url }}
+          AUDIT_ID: ${{ inputs.audit_id }}
+          OUTPUT_DIR: visual-output
+        run: python runner/visual_audit.py
+
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thor-visual-audit-${{ github.run_id }}
+          path: visual-output/
+          if-no-files-found: warn
+          retention-days: 1
